@@ -27,7 +27,12 @@
     "qr_documento_nombre": "Nombre documento: ",
     "boton": "VERIFICAR FIRMA",
     "recordatorio_negrilla": "Recordatorio: ",
-    "mensaje_recordatorio": "Recuerde que la validación del archivo solo es posible si se descargó usando el ícono de descarga, evitando la opción de imprimir."
+    "mensaje_recordatorio": "Recuerde que la validación del archivo solo es posible si se descargó usando el ícono de descarga, evitando la opción de imprimir.",
+    "diploma_institucion": "Universidad Distrital Francisco José de Caldas",
+    "diploma_verificado": "Verificación exitosa",
+    "diploma_corresponde": "El diploma corresponde a",
+    "diploma_con_titulo": "Con el título de",
+    "diploma_vista_protegida": "Vista de referencia pixelada del diploma verificado."
   },
   "GLOBAL": {
     "cerrar": "Cerrar",

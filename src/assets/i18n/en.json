@@ -27,7 +27,12 @@
     "qr_documento_nombre": "Document name: ",
     "boton": "VERIFY SIGNATURE",
     "recordatorio_negrilla": "Reminder: ",
-    "mensaje_recordatorio": "Remember that file validation is only possible if it was downloaded using the download icon, avoiding the print option."
+    "mensaje_recordatorio": "Remember that file validation is only possible if it was downloaded using the download icon, avoiding the print option.",
+    "diploma_institucion": "Universidad Distrital Francisco José de Caldas",
+    "diploma_verificado": "Verification successful",
+    "diploma_corresponde": "This diploma belongs to",
+    "diploma_con_titulo": "Awarded the degree of",
+    "diploma_vista_protegida": "Pixelated reference view of the verified diploma."
   },
   "GLOBAL": {
     "cerrar": "Close",
@@ -53,5 +58,4 @@
     "mensaje_espera_qr": "Please wait while the document from the QR code is loaded.",
     "error_documento_qr": "The document associated with the QR code could not be resolved or displayed."
   }
-
 }
