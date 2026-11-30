@@ -30,7 +30,22 @@
         <p>{{ qrError }}</p>
     </div>
 
-    <div *ngIf="doc && qrViewerUrl" class="qr-result">
+    <section *ngIf="diplomaPresentation as diploma" class="diploma-confirmation" aria-labelledby="diploma-verificado">
+        <img class="diploma-background" [src]="'data:image/png;base64,' + diploma.imagen_pixelada" alt="" aria-hidden="true" />
+        <div class="diploma-summary" role="status">
+            <span class="diploma-check"><mat-icon>verified</mat-icon></span>
+            <p class="diploma-eyebrow">{{ 'BODY.diploma_institucion' | translate }}</p>
+            <h2 id="diploma-verificado">{{ 'BODY.diploma_verificado' | translate }}</h2>
+            <p class="diploma-label">{{ 'BODY.diploma_corresponde' | translate }}</p>
+            <p class="diploma-name">{{ diploma.nombre_estudiante }}</p>
+            <p class="diploma-label">{{ 'BODY.diploma_con_titulo' | translate }}</p>
+            <p class="diploma-degree">{{ diploma.titulo_otorgado }}</p>
+            <p class="diploma-note">{{ 'BODY.diploma_vista_protegida' | translate }}</p>
+            <p class="diploma-code"><strong>{{ 'BODY.codigo_verificacion' | translate }}</strong> {{ firmaId }}</p>
+        </div>
+    </section>
+
+    <div *ngIf="doc && qrViewerUrl && !diplomaPresentation" class="qr-result">
         <div class="qr-meta">
             <p><strong>{{ 'BODY.codigo_verificacion' | translate }}</strong> {{ firmaId }}</p>
         </div>

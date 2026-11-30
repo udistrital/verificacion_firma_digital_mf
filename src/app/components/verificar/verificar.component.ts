@@ -39,6 +39,7 @@ export class VerificarComponent implements OnInit, OnDestroy {
   fileSelected?: Blob;
   blob?: Blob;
   fileEqual: any;
+  diplomaPresentation?: { nombre_estudiante: string; titulo_otorgado: string; imagen_pixelada: string };
   qrToken = '';
   qrViewerUrl?: SafeResourceUrl;
   qrViewerBlobUrl = '';
@@ -263,6 +264,8 @@ export class VerificarComponent implements OnInit, OnDestroy {
   private async loadQrDocument(token: string) {
     this.qrLoading = true;
     this.qrError = '';
+    this.doc = null;
+    this.diplomaPresentation = undefined;
 
     const mensajeTraducido = await firstValueFrom(this.translate.get('POPUP.mensaje_espera_qr'));
     const mensaje = mensajeTraducido === 'POPUP.mensaje_espera_qr'
@@ -286,6 +289,18 @@ export class VerificarComponent implements OnInit, OnDestroy {
 
           const qrData = res.res;
           this.firmaId = qrData.firma_id;
+          if (qrData.repositorio_documental === 'diplomas') {
+            const verified: any = await firstValueFrom(this.verificacionFirmaService.getDiplomaPresentation(qrData.token));
+            if (this.qrToken !== token) return;
+            const presentation = verified?.res;
+            if (verified?.Status !== '200' || presentation?.verificado !== true || !presentation.nombre_estudiante || !presentation.titulo_otorgado || !/^[A-Za-z0-9+/]+={0,2}$/.test(presentation.imagen_pixelada || '')) {
+              throw new Error('invalid_diploma_presentation');
+            }
+            this.diplomaPresentation = presentation;
+            this.doc = qrData;
+            Swal.close();
+            return;
+          }
           const fileUrl = this.verificacionFirmaService.buildSecureDocumentFileUrl(qrData.file_path);
           const fileData = await this.verificacionFirmaService.getSecureDocumentFile(qrData.token, fileUrl);
           if (this.qrViewerBlobUrl) {

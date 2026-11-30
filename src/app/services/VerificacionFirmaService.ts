@@ -36,6 +36,11 @@ export class VerificacionFirmaService {
         return this.requestManager.post(endpoint, element);
     }
 
+    getDiplomaPresentation(token: string) {
+        this.requestManager.setPath('FIRMA_ELECTRONICA_SERVICE');
+        return this.requestManager.post('qr/diploma', { token });
+    }
+
     resolveQrToken(token: string) {
         this.requestManager.setPath('FIRMA_ELECTRONICA_SERVICE');
         return this.requestManager.post('qr/resolve', { token });
