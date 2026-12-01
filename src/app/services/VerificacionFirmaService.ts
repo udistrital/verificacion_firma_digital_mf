@@ -36,14 +36,14 @@ export class VerificacionFirmaService {
         return this.requestManager.post(endpoint, element);
     }
 
-    getDiplomaPresentation(token: string) {
+    getDiplomaPresentation(verificationId: string) {
         this.requestManager.setPath('FIRMA_ELECTRONICA_SERVICE');
-        return this.requestManager.post('qr/diploma', { token });
+        return this.requestManager.post('qr/diploma', { id_verificacion: verificationId });
     }
 
-    resolveQrToken(token: string) {
+    resolveQrToken(verificationId: string) {
         this.requestManager.setPath('FIRMA_ELECTRONICA_SERVICE');
-        return this.requestManager.post('qr/resolve', { token });
+        return this.requestManager.post('qr/resolve', { id_verificacion: verificationId });
     }
 
     buildSecureDocumentFileUrl(filePath?: string) {
@@ -54,7 +54,7 @@ export class VerificacionFirmaService {
         return `${baseUrl}/qr/file`;
     }
 
-    async getSecureDocumentFile(token: string, documentUrl: string) {
+    async getSecureDocumentFile(verificationId: string, documentUrl: string) {
         const accessToken = window.localStorage.getItem('access_token');
         const headers: Record<string, string> = {
             'Content-Type': 'application/json',
@@ -67,7 +67,7 @@ export class VerificacionFirmaService {
         const documentResponse = await fetch(documentUrl, {
             method: 'POST',
             headers,
-            body: JSON.stringify({ token }),
+            body: JSON.stringify({ id_verificacion: verificationId }),
         });
         if (!documentResponse.ok) {
             throw new Error(`file_${documentResponse.status}`);
