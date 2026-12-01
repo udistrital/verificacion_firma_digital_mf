@@ -12,27 +12,24 @@ describe('VerificacionFirmaService: contrato QR', () => {
     service = new VerificacionFirmaService(manager);
   });
 
-  it('envía id_verificacion en resolve y diploma', () => {
+  it('consulta QR una sola vez con id_verificacion', () => {
     service.resolveQrToken('encrypted-id');
-    expect(manager.post).toHaveBeenCalledWith('qr/resolve', { id_verificacion: 'encrypted-id' });
-    service.getDiplomaPresentation('encrypted-id');
-    expect(manager.post).toHaveBeenCalledWith('qr/diploma', { id_verificacion: 'encrypted-id' });
+    expect(manager.post).toHaveBeenCalledOnceWith('qr', { id_verificacion: 'encrypted-id' });
   });
 
-  it('usa id_verificacion al recuperar archivos y mantiene Bearer en encabezado', async () => {
-    const previous = window.localStorage.getItem('access_token');
-    window.localStorage.setItem('access_token', 'test-bearer');
-    const fetchSpy = spyOn(window, 'fetch').and.returnValue(Promise.resolve(new Response(JSON.stringify({
-      Status: '200', res: { file: btoa('%PDF-test'), mime_type: 'application/pdf' },
-    }), { status: 200, headers: { 'Content-Type': 'application/json' } })));
-    try {
-      await service.getSecureDocumentFile('encrypted-id', 'https://firma.test/qr/file');
-      const init = fetchSpy.calls.mostRecent().args[1]!;
-      expect(JSON.parse(init.body as string)).toEqual({ id_verificacion: 'encrypted-id' });
-      expect((init.headers as Record<string, string>)['Authorization']).toBe('Bearer test-bearer');
-    } finally {
-      if (previous === null) window.localStorage.removeItem('access_token');
-      else window.localStorage.setItem('access_token', previous);
-    }
+  it('convierte archivo recibido sin otra petición HTTP', async () => {
+    const fetchSpy = spyOn(window, 'fetch');
+    const result = service.decodeDocumentFile({
+      file: btoa('%PDF-test'), encoding: 'base64', mime_type: 'application/pdf', filename: 'doc.pdf',
+    });
+    expect(await result.blob.text()).toBe('%PDF-test');
+    expect(result.filename).toBe('doc.pdf');
+    expect(manager.post).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('rechaza respuesta sin archivo o codificación válida', () => {
+    expect(() => service.decodeDocumentFile({ encoding: 'base64' })).toThrowError('invalid_file_payload');
+    expect(() => service.decodeDocumentFile({ file: 'invalid', encoding: 'binary' })).toThrowError('invalid_file_payload');
   });
 });

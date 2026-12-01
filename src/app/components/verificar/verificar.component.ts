@@ -281,7 +281,7 @@ export class VerificarComponent implements OnInit, OnDestroy {
     });
 
     this.verificacionFirmaService.resolveQrToken(token).subscribe({
-      next: async (res: any) => {
+      next: (res: any) => {
         try {
           if (res.Status !== '200' || !res.res?.id_verificacion) {
             throw new Error('invalid_qr_payload');
@@ -289,11 +289,10 @@ export class VerificarComponent implements OnInit, OnDestroy {
 
           const qrData = res.res;
           this.firmaId = qrData.firma_id;
-          if (qrData.repositorio_documental === 'diplomas') {
-            const verified: any = await firstValueFrom(this.verificacionFirmaService.getDiplomaPresentation(qrData.id_verificacion));
-            if (this.qrToken !== token) return;
-            const presentation = verified?.res;
-            if (verified?.Status !== '200' || presentation?.verificado !== true || !presentation.nombre_estudiante || !presentation.titulo_otorgado || !/^[A-Za-z0-9+/]+={0,2}$/.test(presentation.imagen_pixelada || '')) {
+          if (this.qrToken !== token) return;
+          if (qrData.tipo === 'diploma') {
+            const presentation = qrData;
+            if (presentation?.verificado !== true || !presentation.nombre_estudiante || !presentation.titulo_otorgado || !/^[A-Za-z0-9+/]+={0,2}$/.test(presentation.imagen_pixelada || '')) {
               throw new Error('invalid_diploma_presentation');
             }
             this.diplomaPresentation = presentation;
@@ -301,8 +300,8 @@ export class VerificarComponent implements OnInit, OnDestroy {
             Swal.close();
             return;
           }
-          const fileUrl = this.verificacionFirmaService.buildSecureDocumentFileUrl(qrData.file_path);
-          const fileData = await this.verificacionFirmaService.getSecureDocumentFile(qrData.id_verificacion, fileUrl);
+          if (qrData.tipo !== 'archivo') throw new Error('invalid_qr_type');
+          const fileData = this.verificacionFirmaService.decodeDocumentFile(qrData);
           if (this.qrViewerBlobUrl) {
             URL.revokeObjectURL(this.qrViewerBlobUrl);
           }

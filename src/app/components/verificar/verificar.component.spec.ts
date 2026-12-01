@@ -21,10 +21,9 @@ describe('VerificarComponent: diploma verificado', () => {
   beforeEach(async () => {
     queryParams = new ReplaySubject(1);
     queryParams.next(convertToParamMap({ token: 'test-token' }));
-    api = jasmine.createSpyObj('VerificacionFirmaService', ['resolveQrToken', 'getDiplomaPresentation', 'buildSecureDocumentFileUrl', 'getSecureDocumentFile']);
+    api = jasmine.createSpyObj('VerificacionFirmaService', ['resolveQrToken', 'decodeDocumentFile']);
     popup = jasmine.createSpyObj('PopUpManager', ['showErrorAlert']);
-    api.resolveQrToken.and.returnValue(of({ Status: '200', res: { id_verificacion: 'test-token', firma_id: 'test-firma', repositorio_documental: 'diplomas' } }));
-    api.getDiplomaPresentation.and.returnValue(of({ Status: '200', res: { verificado: true, nombre_estudiante: 'Estudiante de prueba', titulo_otorgado: 'Ingeniería Electrónica', imagen_pixelada: image } }));
+    api.resolveQrToken.and.returnValue(of({ Status: '200', res: { tipo: 'diploma', id_verificacion: 'test-token', firma_id: 'test-firma', repositorio_documental: 'diplomas', verificado: true, nombre_estudiante: 'Estudiante de prueba', titulo_otorgado: 'Ingeniería Electrónica', imagen_pixelada: image } }));
     spyOn(Swal, 'fire').and.returnValue(Promise.resolve({} as any));
     spyOn(Swal, 'close');
     await TestBed.configureTestingModule({
@@ -48,30 +47,29 @@ describe('VerificarComponent: diploma verificado', () => {
     expect(element.querySelector('.diploma-degree')?.textContent).toContain('Ingeniería Electrónica');
     expect(element.querySelector('img.diploma-background')?.getAttribute('src')).toBe('data:image/png;base64,' + image);
     expect(element.querySelector('iframe')).toBeNull();
-    expect(api.getSecureDocumentFile).not.toHaveBeenCalled();
-    expect(api.getDiplomaPresentation).toHaveBeenCalledWith('test-token');
+    expect(api.decodeDocumentFile).not.toHaveBeenCalled();
+    expect(api.resolveQrToken).toHaveBeenCalledOnceWith('test-token');
   });
 
   it('no muestra éxito cuando servidor no confirma verificación', async () => {
-    api.getDiplomaPresentation.and.returnValue(of({ Status: '200', res: { verificado: false } }));
+    api.resolveQrToken.and.returnValue(of({ Status: '200', res: { tipo: 'diploma', id_verificacion: 'test-token', verificado: false } }));
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
     expect(component.diplomaPresentation).toBeUndefined();
     expect(fixture.nativeElement.querySelector('.diploma-confirmation')).toBeNull();
     expect(popup.showErrorAlert).toHaveBeenCalled();
-    expect(api.getSecureDocumentFile).not.toHaveBeenCalled();
+    expect(api.decodeDocumentFile).not.toHaveBeenCalled();
   });
   it('mantiene visor PDF para documentos ajenos a diplomas', async () => {
-    api.resolveQrToken.and.returnValue(of({ Status: '200', res: { id_verificacion: 'test-token', firma_id: 'legacy', file_path: '/qr/file' } }));
-    api.buildSecureDocumentFileUrl.and.returnValue('https://firma.test/qr/file');
-    api.getSecureDocumentFile.and.returnValue(Promise.resolve({ blob: new Blob(['%PDF-test'], { type: 'application/pdf' }), filename: 'documento.pdf', mimeType: 'application/pdf' }));
+    api.resolveQrToken.and.returnValue(of({ Status: '200', res: { tipo: 'archivo', id_verificacion: 'test-token', firma_id: 'legacy', file: btoa('%PDF-test'), encoding: 'base64' } }));
+    api.decodeDocumentFile.and.returnValue({ blob: new Blob(['%PDF-test'], { type: 'application/pdf' }), filename: 'documento.pdf', mimeType: 'application/pdf' });
     fixture.detectChanges();
     await fixture.whenStable();
     component.prefersExternalPdfViewer = false;
     fixture.detectChanges();
-    expect(api.getDiplomaPresentation).not.toHaveBeenCalled();
-    expect(api.getSecureDocumentFile).toHaveBeenCalled();
+    expect(api.resolveQrToken).toHaveBeenCalledTimes(1);
+    expect(api.decodeDocumentFile).toHaveBeenCalled();
     expect(fixture.nativeElement.querySelector('iframe')).not.toBeNull();
   });
 
@@ -81,7 +79,7 @@ describe('VerificarComponent: diploma verificado', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(api.resolveQrToken).toHaveBeenCalledWith('test-token');
-    expect(api.getDiplomaPresentation).toHaveBeenCalledWith('test-token');
+    expect(api.resolveQrToken).toHaveBeenCalledOnceWith('test-token');
     expect(fixture.nativeElement.querySelector('.diploma-confirmation')).not.toBeNull();
   });
 
