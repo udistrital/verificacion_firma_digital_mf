@@ -3,7 +3,7 @@ export const environment = {
     PRUEBAS_ASSETS: 'https://pruebasassets.portaloas.udistrital.edu.co/',
     apiUrl: "https://pruebasverificacionexterna.portaloas.udistrital.edu.co",
     AUTENTICACION_MID: 'https://autenticacion.portaloas.udistrital.edu.co/apioas/autenticacion_mid/v1/',
-    FIRMA_ELECTRONICA_SERVICE: 'https://autenticacion.portaloas.udistrital.edu.co/apioas/firma_electronica_mid/v1/',
+    FIRMA_ELECTRONICA_SERVICE: 'https://autenticacion.portaloas.udistrital.edu.co/apioas/firma_electronica/v1/',
     //VERIFICACION_FIRMA_SERVICE: 'http://pruebasapi3.intranetoas.udistrital.edu.co:8584/v1/',
     VERIFICACION_FIRMA_SERVICE:'https://autenticacion.portaloas.udistrital.edu.co/apioas/verificacion_firma_digital_mid/v1/',
     CAPTCHA_SITE_KEY: '',
